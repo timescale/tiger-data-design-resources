@@ -102,12 +102,9 @@ export default function App() {
       {/* Content */}
       <div className="relative z-10">
         {/* Floating sidebar navigation - rotated on the left edge */}
-        <div className="fixed left-[108px] bottom-12 z-40 hidden xl:block">
+        <div className="fixed left-[108px] bottom-12 z-40 hidden 2xl:block">
           <div style={{ transform: 'rotate(-90deg)', transformOrigin: 'bottom left' }}>
             <div className="flex items-center gap-3">
-              <div className="font-['Space_Mono'] text-[10px] font-bold tracking-[0.18em] uppercase text-[#B4B4AC] whitespace-nowrap">
-                / Content
-              </div>
               <div className="flex flex-col gap-1.5">
                 {/* Row 1 */}
                 <div className="flex gap-1.5">
@@ -149,7 +146,7 @@ export default function App() {
         </div>
 
         {/* Mobile nav toggle */}
-        <div className="fixed left-4 bottom-5 z-40 xl:hidden flex flex-col items-start gap-2">
+        <div className="fixed left-4 bottom-5 z-40 2xl:hidden flex flex-col items-start gap-2">
           <AnimatePresence>
             {navOpen && (
               <motion.div
@@ -195,7 +192,7 @@ export default function App() {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >
-            {navOpen ? '× close' : '/ nav'}
+            {navOpen ? '× close' : '/ Content'}
           </motion.button>
         </div>
 
