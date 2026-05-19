@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Intro AI for Designers — Tiger Data</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --black:    #080807;
+  --gray-800: #1C1C1A;
+  --gray-700: #2E2E2C;
+  --gray-600: #484844;
+  --gray-500: #6A6A64;
+  --gray-400: #8C8C84;
+  --gray-300: #B4B4AC;
+  --gray-200: #D4D4CC;
+  --gray-150: #E2E2DC;
+  --gray-100: #ECECEA;
+  --gray-50:  #F5F5F2;
+  --white:    #FEFEFC;
+  --accent-y: #F4FF7D;
+  --accent-b: #4B7BFF;
+  --accent-r: #FF5843;
+  --content-width: 900px;
+  --r: 4px;
+}
+
+html { scroll-behavior: smooth; }
+
+/* ── BACKGROUND: dot grid + floating blobs (monopo-style) ── */
+body {
+  font-family: 'Geist', -apple-system, sans-serif;
+  background-color: var(--white);
+  color: var(--black);
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Dot grid as pseudo on a fixed wrapper */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(160,160,156,0.55) 0.6px, transparent 0.6px);
+  background-size: 16px 16px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Floating gradient blobs */
+.bg-blobs {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(120px);
+  opacity: 0.13;
+  animation: drift 28s ease-in-out infinite;
+}
+.blob-y {
+  width: 700px; height: 600px;
+  background: var(--accent-y);
+  top: -15%;  left: -10%;
+  animation-delay: 0s;
+  animation-duration: 32s;
+}
+.blob-b {
+  width: 600px; height: 700px;
+  background: var(--accent-b);
+  top: 30%;  right: -15%;
+  animation-delay: -10s;
+  animation-duration: 38s;
+}
+.blob-r {
+  width: 500px; height: 500px;
+  background: var(--accent-r);
+  bottom: -10%;  left: 30%;
+  animation-delay: -20s;
+  animation-duration: 44s;
+}
+@keyframes drift {
+  0%,100% { transform: translate(0,0) scale(1); }
+  33%      { transform: translate(40px,-30px) scale(1.05); }
+  66%      { transform: translate(-30px,40px) scale(0.97); }
+}
+
+/* All page content sits above blobs */
+body > * { position: relative; z-index: 1; }
+
+/* ── NAV ── */
+.topnav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 48px;
+  border-bottom: 1px solid var(--gray-200);
+  background: rgba(254,254,252,0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.nav-left { display: flex; align-items: center; gap: 8px; }
+.nav-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--black); }
+.nav-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--black);
+  border: 1.5px solid var(--black);
+  padding: 3px 9px;
+  border-radius: var(--r);
+}
+.nav-right {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gray-400);
+}
+
+/* ── PAGE WRAPPER ── */
+.page {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+/* ── HERO ── */
+.hero {
+  padding: 120px 0 100px;
+  border-bottom: 1px solid var(--gray-200);
+}
+.hero-eyebrow {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gray-400);
+  margin-bottom: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hero-eyebrow::before { content: '/'; font-weight: 700; }
+.hero-title {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: clamp(72px, 12vw, 130px);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  margin-bottom: 48px;
+  color: var(--black);
+}
+.hero-title em {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--gray-500);
+}
+.hero-lead {
+  font-size: 21px;
+  color: var(--gray-500);
+  line-height: 1.65;
+  font-weight: 300;
+  margin-bottom: 24px;
+  max-width: 640px;
+}
+.hero-body p {
+  font-size: 15px;
+  color: var(--gray-600);
+  line-height: 1.9;
+  margin-bottom: 16px;
+  max-width: 640px;
+}
+.hero-body p strong { color: var(--black); font-weight: 500; }
+
+/* hero meta row */
+.hero-meta {
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+  margin-top: 48px;
+  padding-top: 28px;
+  border-top: 1px solid var(--gray-150);
+}
+.hero-meta-item {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gray-400);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.hero-meta-item span {
+  color: var(--black);
+  font-weight: 400;
+  font-family: 'Geist', sans-serif;
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ── TOC ── */
+.toc {
+  padding: 40px 0;
+  border-bottom: 1px solid var(--gray-200);
+}
+.toc-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gray-400);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.toc-label::before { content: '/'; }
+.toc-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+}
+.toc-list li a {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gray-500);
+  text-decoration: none;
+  border: 1px solid var(--gray-200);
+  padding: 5px 11px;
+  display: block;
+  border-radius: var(--r);
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.toc-list li a:hover { border-color: var(--black); color: var(--black); background: var(--white); }
+
+/* ── SECTIONS ── */
+.section {
+  padding: 120px 0;
+  border-bottom: 1px solid var(--gray-200);
+}
+.section:last-child { border-bottom: none; }
+
+.section-kicker {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gray-400);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.section-kicker::before { content: '/'; font-weight: 700; }
+
+.section-title {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: clamp(36px, 5.5vw, 60px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.0;
+  margin-bottom: 32px;
+  color: var(--black);
+}
+
+.section-intro {
+  font-size: 16px;
+  color: var(--gray-600);
+  line-height: 1.85;
+  margin-bottom: 52px;
+  max-width: 640px;
+}
+
+/* ── CONCEPT CARDS ── */
+.concept-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--gray-200);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--r);
+  overflow: hidden;
+  margin-bottom: 48px;
+}
+@media(max-width:640px){ .concept-grid { grid-template-columns: 1fr; } }
+.concept-card {
+  background: var(--white);
+  padding: 36px 30px;
+  transition: background 0.15s;
+}
+.concept-card:hover { background: var(--gray-50); }
+.concept-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gray-400);
+  margin-bottom: 14px;
+}
+.concept-card h3 {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin-bottom: 10px;
+  color: var(--black);
+}
+.concept-card p { font-size: 13px; color: var(--gray-600); line-height: 1.75; }
+
+/* ── CALLOUT ── */
+.callout {
+  background: var(--gray-50);
+  border-left: 3px solid var(--black);
+  padding: 20px 24px;
+  margin: 28px 0;
+  font-size: 15px;
+  color: var(--black);
+  line-height: 1.75;
+  max-width: 680px;
+  border-radius: 0 var(--r) var(--r) 0;
+}
+.callout strong { font-weight: 500; }
+.callout.gray { border-left-color: var(--gray-300); color: var(--gray-600); font-size: 14px; }
+
+/* ── TOKEN DEMO ── */
+.token-demo {
+  background: var(--gray-800);
+  color: var(--gray-200);
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  line-height: 2;
+  padding: 28px 32px;
+  margin: 32px 0;
+  max-width: 680px;
+  overflow-x: auto;
+  border-radius: var(--r);
+}
+.token-demo .t-label {
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gray-500);
+  margin-bottom: 14px;
+  display: block;
+}
+.token {
+  display: inline-block;
+  background: rgba(255,255,255,0.09);
+  border: 1px solid rgba(255,255,255,0.13);
+  padding: 2px 7px;
+  margin: 0 2px;
+  color: var(--white);
+  border-radius: var(--r);
+}
+.token-sep { color: var(--gray-500); margin: 0 6px; }
+
+/* ── CONTEXT STACK ── */
+.context-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: var(--gray-200);
+  border: 1px solid var(--gray-200);
+  max-width: 680px;
+  margin: 32px 0;
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.context-row {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  background: var(--white);
+}
+.context-row-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gray-400);
+  padding: 15px 18px;
+  display: flex;
+  align-items: center;
+  background: var(--gray-50);
+  border-right: 1px solid var(--gray-200);
+}
+.context-row-val {
+  font-size: 13px;
+  color: var(--gray-600);
+  padding: 15px 18px;
+  display: flex;
+  align-items: center;
+  line-height: 1.5;
+}
+.context-limit {
+  background: var(--black);
+  padding: 13px 18px;
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--white);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.context-limit::before { content: '→'; }
+
+/* ── CHAT VS AGENT ── */
+.mode-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--gray-200);
+  border: 1px solid var(--gray-200);
+  margin: 32px 0;
+  max-width: 680px;
+  border-radius: var(--r);
+  overflow: hidden;
+}
+@media(max-width:540px){ .mode-grid { grid-template-columns: 1fr; } }
+.mode-cell { background: var(--white); padding: 32px 28px; }
+.mode-cell.dark { background: var(--black); }
+.mode-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gray-400);
+  margin-bottom: 12px;
+}
+.mode-cell.dark .mode-label { color: var(--gray-600); }
+.mode-cell h3 {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+  color: var(--black);
+}
+.mode-cell.dark h3 { color: var(--white); }
+.mode-cell p { font-size: 13px; color: var(--gray-600); line-height: 1.75; }
+.mode-cell.dark p { color: var(--gray-400); }
+.mode-example {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--gray-150);
+  font-size: 12px;
+  color: var(--gray-400);
+  font-style: italic;
+}
+.mode-cell.dark .mode-example { border-top-color: var(--gray-700); color: var(--gray-600); }
+
+/* ── LAYER ITEMS (Rules/Skills/Commands) ── */
+.layer-item {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  padding: 64px 0;
+  border-top: 1px solid var(--gray-200);
+}
+.layer-item:last-of-type { border-bottom: 1px solid var(--gray-200); }
+.layer-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--gray-300);
+  letter-spacing: 0.06em;
+  padding-top: 5px;
+}
+.layer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.layer-title {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--black);
+}
+.layer-subtitle {
+  font-size: 14px;
+  color: var(--gray-500);
+  font-style: italic;
+  margin-bottom: 20px;
+}
+.layer-tag {
+  flex-shrink: 0;
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1.5px solid var(--gray-300);
+  color: var(--gray-500);
+  padding: 3px 9px;
+  white-space: nowrap;
+  margin-top: 5px;
+  border-radius: var(--r);
+}
+.layer-desc {
+  font-size: 15px;
+  color: var(--gray-600);
+  line-height: 1.9;
+  margin-bottom: 24px;
+  max-width: 640px;
+}
+.layer-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--gray-200);
+  border: 1px solid var(--gray-200);
+  margin-bottom: 24px;
+  max-width: 640px;
+  border-radius: var(--r);
+  overflow: hidden;
+}
+@media(max-width:540px){ .layer-meta { grid-template-columns: 1fr; } }
+.layer-meta-cell {
+  background: var(--gray-50);
+  padding: 18px 20px;
+}
+.layer-meta-cell strong {
+  display: block;
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gray-400);
+  margin-bottom: 7px;
+}
+.layer-meta-cell p { font-size: 13px; color: var(--gray-600); line-height: 1.6; }
+.layer-example {
+  background: var(--gray-800);
+  padding: 22px 26px;
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  color: var(--gray-300);
+  line-height: 1.9;
+  margin-bottom: 24px;
+  max-width: 640px;
+  border-radius: var(--r);
+}
+.layer-example .ex-label {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gray-500);
+  margin-bottom: 12px;
+  display: block;
+}
+.layer-bullets {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 640px;
+  margin-bottom: 24px;
+}
+.layer-bullets li {
+  display: flex;
+  gap: 14px;
+  font-size: 14px;
+  color: var(--gray-600);
+  line-height: 1.6;
+}
+.layer-bullets li::before { content: '—'; color: var(--gray-400); font-weight: 700; flex-shrink: 0; }
+.layer-bullets li strong { color: var(--black); font-weight: 500; }
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 16px;
+  border-top: 1px solid var(--gray-150);
+}
+.chip {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border: 1px solid var(--gray-200);
+  color: var(--gray-500);
+  background: rgba(254,254,252,0.8);
+  border-radius: var(--r);
+}
+.chip.dark {
+  background: var(--black);
+  color: var(--white);
+  border-color: var(--black);
+}
+
+/* ── MCP DIAGRAM ── */
+.mcp-diagram {
+  display: grid;
+  grid-template-columns: 1fr 64px 1fr;
+  gap: 1px;
+  background: var(--gray-200);
+  border: 1px solid var(--gray-200);
+  margin: 32px 0;
+  max-width: 680px;
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.mcp-col { background: var(--white); padding: 26px 22px; }
+.mcp-col.center {
+  background: var(--black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mcp-col-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gray-400);
+  margin-bottom: 14px;
+}
+.mcp-col.center .mcp-col-label { display: none; }
+.mcp-icon {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--white);
+  letter-spacing: 0.1em;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+}
+.mcp-item {
+  font-size: 13px;
+  color: var(--gray-600);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--gray-100);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mcp-item:last-child { border-bottom: none; }
+.mcp-item::before { content: '·'; color: var(--gray-300); font-weight: 700; }
+
+/* ── GLOSSARY ── */
+.glossary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: var(--gray-200);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.glossary-row { display: grid; grid-template-columns: 200px 1fr; background: var(--white); }
+@media(max-width:540px){ .glossary-row { grid-template-columns: 1fr; } }
+.glossary-term {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--black);
+  padding: 18px 18px;
+  background: var(--gray-50);
+  border-right: 1px solid var(--gray-200);
+  display: flex;
+  align-items: flex-start;
+  letter-spacing: 0.04em;
+}
+.glossary-def { font-size: 13px; color: var(--gray-600); padding: 18px 18px; line-height: 1.7; }
+
+/* ── TOOLS ── */
+.tools-group-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gray-400);
+  padding: 10px 0;
+  border-bottom: 2px solid var(--black);
+  margin-bottom: 1px;
+}
+.tools-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: var(--gray-200);
+  border: 1px solid var(--gray-200);
+  margin-bottom: 48px;
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.tool-row {
+  display: grid;
+  grid-template-columns: 200px 1fr 180px;
+  background: var(--white);
+  transition: background 0.12s;
+}
+.tool-row:hover { background: var(--gray-50); }
+@media(max-width:680px){ .tool-row { grid-template-columns: 1fr; } }
+
+.tool-name {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--black);
+  padding: 20px 20px;
+  border-right: 1px solid var(--gray-150);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+/* Logo + name row */
+.tool-name-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tool-logo {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tool-url {
+  font-size: 9px;
+  font-weight: 400;
+  color: var(--gray-400);
+  letter-spacing: 0;
+  text-transform: none;
+  font-family: 'Geist', sans-serif;
+}
+.tool-desc {
+  font-size: 13px;
+  color: var(--gray-600);
+  padding: 20px 20px;
+  line-height: 1.7;
+  border-right: 1px solid var(--gray-150);
+}
+.tool-best {
+  font-size: 12px;
+  color: var(--gray-500);
+  padding: 20px 20px;
+  line-height: 1.6;
+  font-style: italic;
+}
+
+/* ── COMPARE TABLE ── */
+.compare-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 8px; }
+.compare-table thead th {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gray-400);
+  text-align: left;
+  padding: 10px 20px 10px 0;
+  border-bottom: 2px solid var(--black);
+}
+.compare-table tbody td {
+  padding: 16px 20px 16px 0;
+  border-bottom: 1px solid var(--gray-150);
+  vertical-align: top;
+  line-height: 1.75;
+  color: var(--gray-600);
+}
+.compare-table tbody td:first-child {
+  color: var(--gray-400);
+  font-size: 12px;
+  text-decoration: line-through;
+  text-decoration-color: var(--gray-300);
+  width: 45%;
+}
+.compare-table tbody td:last-child { color: var(--black); font-weight: 500; }
+.no-strike td:first-child { text-decoration: none !important; color: var(--gray-600) !important; }
+
+/* ── VALUE GRID ── */
+.value-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--gray-200);
+  border: 1px solid var(--gray-200);
+  margin-bottom: 40px;
+  border-radius: var(--r);
+  overflow: hidden;
+}
+@media(max-width:540px){ .value-grid { grid-template-columns: 1fr; } }
+.value-cell { background: var(--white); padding: 30px 26px; }
+.value-cell-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--gray-300);
+  letter-spacing: 0.1em;
+  margin-bottom: 11px;
+}
+.value-cell h3 {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-bottom: 8px;
+  color: var(--black);
+}
+.value-cell p { font-size: 13px; color: var(--gray-600); line-height: 1.7; }
+
+/* ── HABITS ── */
+.habits-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: var(--gray-200);
+  border: 1px solid var(--gray-200);
+  max-width: 680px;
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.habit-row { display: grid; grid-template-columns: 52px 1fr; background: var(--white); }
+.habit-n {
+  background: var(--black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--white);
+}
+.habit-body { padding: 22px 24px; }
+.habit-body strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--black);
+  margin-bottom: 6px;
+}
+.habit-body p { font-size: 13px; color: var(--gray-600); line-height: 1.65; }
+
+/* ── CLOSER ── */
+.closer {
+  padding: 100px 0 120px;
+  text-align: center;
+}
+.closer-mark {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gray-300);
+  margin-bottom: 36px;
+}
+.closer-headline {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: clamp(30px, 5vw, 58px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--black);
+  margin-bottom: 24px;
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.closer-sub {
+  font-size: 16px;
+  color: var(--gray-500);
+  line-height: 1.8;
+  max-width: 480px;
+  margin: 0 auto 48px;
+  font-weight: 300;
+}
+.closer-byline {
+  margin-top: 48px;
+  padding-top: 32px;
+  border-top: 1px solid var(--gray-150);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.closer-avatar {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: var(--black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--white);
+  flex-shrink: 0;
+}
+.closer-name { font-size: 14px; font-weight: 500; color: var(--black); }
+.closer-role {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gray-400);
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width:640px){
+  .topnav { padding: 14px 20px; }
+  .page { padding: 0 20px; }
+  .hero { padding: 72px 0 60px; }
+  .section { padding: 72px 0; }
+  .layer-item { grid-template-columns: 1fr; gap: 8px; }
+  .layer-num { display: none; }
+  .mcp-diagram { grid-template-columns: 1fr; }
+  .mcp-col.center { writing-mode: horizontal-tb; padding: 10px; min-height: 40px; }
+  .mcp-icon { writing-mode: horizontal-tb; transform: none; }
+  .tool-name, .tool-desc, .tool-best { border-right: none; border-bottom: 1px solid var(--gray-150); }
+  .tool-best { border-bottom: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Floating background blobs (monopo.london inspired) -->
+<div class="bg-blobs" aria-hidden="true">
+  <div class="blob blob-y"></div>
+  <div class="blob blob-b"></div>
+  <div class="blob blob-r"></div>
+</div>
+
+<!-- NAV -->
+<nav class="topnav">
+  <div class="nav-left">
+    <div class="nav-dot"></div>
+    <div class="nav-tag">Tiger Data</div>
+  </div>
+  <div class="nav-right">Design Team &nbsp;·&nbsp; Q2 2026</div>
+</nav>
+
+<!-- ── HERO ── -->
+<div class="page">
+  <div class="hero">
+    <div class="hero-eyebrow">AI Fundamentals · Designers · Internal</div>
+    <div class="hero-title">Intro AI<br><em>for Designers</em></div>
+    <p class="hero-lead">A practical look at how AI works under the hood — and what it means for how we design, collaborate, and ship.</p>
+    <div class="hero-body">
+      <p>AI is changing how products are built — faster than most people expected. Some work gets compressed: specs, mocks, UI generation, small fixes. Some work becomes more valuable: <strong>judgment, quality, research, systems thinking.</strong></p>
+      <p>The role of design is not disappearing. It's evolving. The goal today is to understand the mechanics well enough to adapt intentionally — because understanding the fundamentals lasts a lot longer than memorizing tricks.</p>
+    </div>
+    <div class="hero-meta">
+      <div class="hero-meta-item">Audience<span>Designers</span></div>
+      <div class="hero-meta-item">Format<span>Internal presentation</span></div>
+      <div class="hero-meta-item">Updated<span>May 2026</span></div>
+      <div class="hero-meta-item">Author<span>Cami Hirthe Memelsdorff</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOC -->
+<div class="page">
+  <div class="toc">
+    <div class="toc-label">Contents</div>
+    <ul class="toc-list">
+      <li><a href="#fundamentals">i. Fundamentals</a></li>
+      <li><a href="#system">ii. The system</a></li>
+      <li><a href="#rules">iii. Rules, Skills & Commands</a></li>
+      <li><a href="#tools-mcp">iv. Tools & MCP</a></li>
+      <li><a href="#glossary">v. Glossary</a></li>
+      <li><a href="#design-work">vi. AI in design work</a></li>
+      <li><a href="#tool-guide">vii. Tool guide</a></li>
+      <li><a href="#habits">viii. What stays human</a></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ── i. FUNDAMENTALS ── -->
+<div class="page" id="fundamentals">
+  <div class="section">
+    <div class="section-kicker">i. Fundamentals</div>
+    <div class="section-title">What is an LLM?</div>
+    <p class="section-intro">A Large Language Model is a statistical prediction system. It has read an enormous amount of text and learned one thing: <em>what word comes next.</em> That's it. Everything else is a consequence of doing that one thing extremely well at scale.</p>
+
+    <div class="concept-grid">
+      <div class="concept-card">
+        <div class="concept-label">What it is</div>
+        <h3>A prediction engine</h3>
+        <p>Trained on massive amounts of text. Predicts the next token based on patterns learned during training. Claude, GPT-4, and Gemini are all LLMs.</p>
+      </div>
+      <div class="concept-card">
+        <div class="concept-label">What it is NOT</div>
+        <h3>Not a source of truth</h3>
+        <p>Not a person. Not a database. Not a search engine. It sounds confident because it predicts coherent language — not because it <em>knows</em> things.</p>
+      </div>
+    </div>
+
+    <h3 style="font-family:'Helvetica Neue',sans-serif;font-size:24px;font-weight:700;letter-spacing:-0.02em;margin-bottom:16px;margin-top:64px;">Tokens, not words</h3>
+    <p class="section-intro" style="margin-bottom:0;">The model doesn't read words. It reads tokens — fragments roughly ¾ of a word on average in English. Memory, cost, and speed are all measured in tokens. The longer your input, the more context it consumes.</p>
+
+    <div class="token-demo">
+      <span class="t-label">Input → tokenized</span>
+      <span class="token">We</span>
+      <span class="token">·design·</span>
+      <span class="token">without</span>
+      <span class="token">·smoke</span>
+      <span class="token-sep">→</span>
+      <span style="color:var(--gray-500);font-style:italic;">next?</span>
+      <br><br>
+      <span style="font-size:10px;color:var(--gray-500);">Spaces count &nbsp;·&nbsp; Punctuation counts &nbsp;·&nbsp; Emoji count &nbsp;·&nbsp; Everything is a token.</span>
+    </div>
+
+    <h3 style="font-family:'Helvetica Neue',sans-serif;font-size:24px;font-weight:700;letter-spacing:-0.02em;margin-bottom:16px;margin-top:64px;">Context is everything</h3>
+    <p style="font-size:15px;color:var(--gray-600);line-height:1.9;max-width:640px;margin-bottom:28px;">AI only sees what's in its current context window — everything it's reading at once. When the window fills, the oldest content falls off. It doesn't "forget" what you said. It just isn't reading it anymore.</p>
+
+    <div class="context-stack">
+      <div class="context-row">
+        <div class="context-row-label">System rules</div>
+        <div class="context-row-val">Tone, format, persona, limits — set before the conversation starts</div>
+      </div>
+      <div class="context-row">
+        <div class="context-row-label">Your message</div>
+        <div class="context-row-val">The prompt you type right now</div>
+      </div>
+      <div class="context-row">
+        <div class="context-row-label">Conversation history</div>
+        <div class="context-row-val">Everything said so far in this session</div>
+      </div>
+      <div class="context-row">
+        <div class="context-row-label">Attached files</div>
+        <div class="context-row-val">PDFs, images, code, documents you've added</div>
+      </div>
+      <div class="context-limit">Window limit — oldest content falls off when full</div>
+    </div>
+
+    <div class="callout" style="margin-top:32px;">
+      <strong>The key principle:</strong> the quality of the output depends entirely on the quality of what you put in. Good context → useful output. Bad context → generic output.
+    </div>
+
+    <h3 style="font-family:'Helvetica Neue',sans-serif;font-size:24px;font-weight:700;letter-spacing:-0.02em;margin-bottom:16px;margin-top:64px;">It has no way to say "this is true"</h3>
+    <p style="font-size:15px;color:var(--gray-600);line-height:1.9;max-width:640px;">Only a way to say "this sounds coherent." This is why it hallucinates confidently — it's predicting the most plausible continuation of your conversation. If the context doesn't contain the right information, it fills the gap with something that <em>sounds</em> right.</p>
+    <div class="callout" style="margin-top:24px;">The fix is always the same: give it better context, and always verify the output.</div>
+  </div>
+</div>
+
+<!-- ── ii. THE SYSTEM ── -->
+<div class="page" id="system">
+  <div class="section">
+    <div class="section-kicker">ii. The system</div>
+    <div class="section-title">Chat vs. Agent</div>
+    <p class="section-intro">The LLM is a raw brain. The useful part starts when you configure it — and when you understand which mode you're actually working in. They look similar. They're not.</p>
+
+    <div class="mode-grid">
+      <div class="mode-cell">
+        <div class="mode-label">Mode A</div>
+        <h3>Chat</h3>
+        <p>You ask. It responds. One turn each. You drive. The model produces text and waits for the next prompt.</p>
+        <div class="mode-example">Like asking for a recipe.</div>
+      </div>
+      <div class="mode-cell dark">
+        <div class="mode-label">Mode B</div>
+        <h3>Agent</h3>
+        <p>You give a goal. It decides the steps. Reads files, searches the web, runs code, calls tools, re-thinks — until it gets there.</p>
+        <div class="mode-example">Like asking it to cook dinner for you.</div>
+      </div>
+    </div>
+
+    <p style="font-size:14px;color:var(--gray-500);max-width:640px;line-height:1.8;margin-top:8px;">Most tools today sit somewhere in between. Knowing which mode you're in helps you prompt better and set the right expectations — and stops you from getting frustrated when the tool does something unexpected.</p>
+  </div>
+</div>
+
+<!-- ── iii. RULES / SKILLS / COMMANDS ── -->
+<div class="page" id="rules">
+  <div class="section">
+    <div class="section-kicker">iii. Rules, Skills & Commands</div>
+    <div class="section-title">Configuring the model</div>
+    <p class="section-intro">Three layers, each with a different purpose. Together they turn a generic AI into a tool that works like a trained member of your team — one who already knows your conventions, your tone, and your recurring tasks.</p>
+
+    <div class="layer-item">
+      <div class="layer-num">01</div>
+      <div>
+        <div class="layer-head">
+          <div class="layer-title">Rules</div>
+          <div class="layer-tag">Set once · Always active</div>
+        </div>
+        <div class="layer-subtitle">The house rules. Define personality, tone, format, and limits.</div>
+        <p class="layer-desc">Instructions the model reads before every conversation. The most stable layer. Set them in Claude Projects, custom GPTs, or any tool with a system prompt — and forget about them. They run in the background every time.</p>
+        <div class="layer-meta">
+          <div class="layer-meta-cell">
+            <strong>Where to set them</strong>
+            <p>Claude Projects system prompt, custom GPTs, Cursor rules file</p>
+          </div>
+          <div class="layer-meta-cell">
+            <strong>When to use</strong>
+            <p>Any time you use the same tool repeatedly and want consistent behavior without re-explaining</p>
+          </div>
+          <div class="layer-meta-cell">
+            <strong>What goes in</strong>
+            <p>Tone, voice, format preferences, persona, response structure, hard limits</p>
+          </div>
+          <div class="layer-meta-cell">
+            <strong>What stays out</strong>
+            <p>Task-specific instructions — those belong in Skills</p>
+          </div>
+        </div>
+        <div class="layer-example">
+          <span class="ex-label">Example rule — design assistant</span>
+          You are a design assistant for Tiger Data. Respond in English.<br>
+          Never use bullet points unless explicitly asked. When reviewing<br>
+          a component, list edge cases before recommendations.<br>
+          If you don't know something, say so — don't invent.
+        </div>
+      </div>
+    </div>
+
+    <div class="layer-item">
+      <div class="layer-num">02</div>
+      <div>
+        <div class="layer-head">
+          <div class="layer-title">Skills</div>
+          <div class="layer-tag">Write once · Reuse always</div>
+        </div>
+        <div class="layer-subtitle">Your team's method, encoded. Playbooks for recurring work.</div>
+        <p class="layer-desc">Small markdown documents that tell the model how to do a specific task. You write them once — the model follows that method every time it's relevant, without you re-explaining it. The rule of thumb: if you've explained the same thing to AI three times, it should be a skill.</p>
+        <div class="layer-meta">
+          <div class="layer-meta-cell">
+            <strong>Where to create</strong>
+            <p>GitHub repo, Claude Project, Cursor folder — anywhere the model can access</p>
+          </div>
+          <div class="layer-meta-cell">
+            <strong>What a skill contains</strong>
+            <p>What the task is · Steps to follow · Expected output format · Constraints and examples</p>
+          </div>
+        </div>
+        <ul class="layer-bullets">
+          <li><strong>UX review</strong> — given a screen, check for missing states, edge cases, interaction gaps</li>
+          <li><strong>UX writing</strong> — given a feature, write copy in Tiger Data's tone and voice</li>
+          <li><strong>Component docs</strong> — given a component, document props, usage, do's and don'ts</li>
+          <li><strong>Research synthesis</strong> — given interview notes, extract themes and group by topic</li>
+        </ul>
+        <div class="callout gray">All Tiger Data skills live in the shared GitHub repo: <strong>github.com/timescale/td-aiguide</strong></div>
+      </div>
+    </div>
+
+    <div class="layer-item">
+      <div class="layer-num">03</div>
+      <div>
+        <div class="layer-head">
+          <div class="layer-title">Commands</div>
+          <div class="layer-tag">One keystroke · Full workflow</div>
+        </div>
+        <div class="layer-subtitle">Shortcuts. You type / and a name. The model knows exactly what to do.</div>
+        <p class="layer-desc">Skills are <em>what</em> the model knows how to do. Commands are <em>how</em> you call it without explaining anything. One word, one keystroke, full workflow. Set them in Claude Projects or any tool that supports slash commands.</p>
+        <div class="chip-row" style="margin-bottom:28px;border-top:none;padding-top:0;">
+          <span class="chip dark">/ux-review</span>
+          <span class="chip dark">/ux-writing</span>
+          <span class="chip dark">/edge-cases</span>
+          <span class="chip dark">/brief</span>
+          <span class="chip dark">/component-docs</span>
+          <span class="chip dark">/research-synthesis</span>
+        </div>
+        <div class="callout" style="font-size:14px;">
+          <strong>The compound effect:</strong> Rules define how the model behaves. Skills define what it knows how to do. Commands make it instant. Three layers — one capable, opinionated tool.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── iv. TOOLS & MCP ── -->
+<div class="page" id="tools-mcp">
+  <div class="section">
+    <div class="section-kicker">iv. Tools & MCP</div>
+    <div class="section-title">Beyond text</div>
+    <p class="section-intro">By default, a language model only produces text. Tools extend it — they let the model take real actions in the world by calling external functions. MCP makes those connections reusable and standard.</p>
+
+    <div class="layer-example" style="max-width:680px;margin-bottom:40px;">
+      <span class="ex-label">Example — tool call</span>
+      You: "What's the latest error in the console?"<br>
+      Model: calls <span style="color:var(--white);">read_logs()</span> → reads the output<br>
+      Model: "Three errors in the last hour — all a failed database connection."
+    </div>
+
+    <h3 style="font-family:'Helvetica Neue',sans-serif;font-size:24px;font-weight:700;letter-spacing:-0.02em;margin-bottom:16px;">MCP — the USB port for AI</h3>
+    <p style="font-size:15px;color:var(--gray-600);line-height:1.9;max-width:640px;margin-bottom:28px;">Before MCP, every integration between a model and an external tool was custom-built. N models × N tools = a different custom solution for every combination. MCP, introduced by Anthropic in November 2024, is the open standard that changes this: build a connection once, and any MCP-compatible tool can use it.</p>
+
+    <div class="mcp-diagram">
+      <div class="mcp-col">
+        <div class="mcp-col-label">Before MCP</div>
+        <div class="mcp-item">Custom Figma integration</div>
+        <div class="mcp-item">Custom Jira integration</div>
+        <div class="mcp-item">Custom Notion integration</div>
+        <div class="mcp-item">Custom DB integration</div>
+        <div class="mcp-item" style="color:var(--gray-400);font-style:italic;">× every AI tool</div>
+      </div>
+      <div class="mcp-col center"><div class="mcp-icon">MCP</div></div>
+      <div class="mcp-col">
+        <div class="mcp-col-label">With MCP</div>
+        <div class="mcp-item">Figma</div>
+        <div class="mcp-item">Jira</div>
+        <div class="mcp-item">Notion</div>
+        <div class="mcp-item">Database</div>
+        <div class="mcp-item" style="color:var(--gray-400);font-style:italic;">One protocol. Any agent.</div>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-bottom:48px;">
+      <strong>Example — Figma MCP:</strong> Connect it to Claude Code and Claude can read your actual Figma file structure — layers, components, styles, tokens — without you copying anything. Share a link. The AI reads the real design data.
+    </div>
+
+    <h3 style="font-family:'Helvetica Neue',sans-serif;font-size:24px;font-weight:700;letter-spacing:-0.02em;margin-bottom:16px;">Tiger Cloud has its own MCP server</h3>
+    <p style="font-size:15px;color:var(--gray-600);line-height:1.9;max-width:640px;margin-bottom:24px;">Tiger MCP is built into the Tiger CLI. When a developer connects it to their AI assistant — Claude, Cursor, VS Code — the AI gains direct access to their Tiger Cloud account and Tiger Data's documentation. Natural language, from inside their coding environment.</p>
+
+    <ul class="layer-bullets" style="margin-bottom:32px;">
+      <li><strong>"List my database services"</strong> → calls tiger_service_list(), returns current state</li>
+      <li><strong>"Create a TimescaleDB service in eu-central-1"</strong> → calls tiger_service_create(), provisions it</li>
+      <li><strong>"Run this query"</strong> → calls db_execute_query(), returns results directly</li>
+      <li><strong>"How should I design this schema for time-series?"</strong> → searches Tiger Data docs, answers with 10+ years of Postgres expertise baked in</li>
+    </ul>
+
+    <div class="callout gray">
+      <strong>Why this matters for design:</strong> Tiger MCP is a live example of what we design. Tool names, descriptions, and command structures in our product's MCP server are UX decisions — just not on a screen. A confusing tool description is a design failure just as much as a confusing button label.
+    </div>
+  </div>
+</div>
+
+<!-- ── v. GLOSSARY ── -->
+<div class="page" id="glossary">
+  <div class="section">
+    <div class="section-kicker">v. Glossary</div>
+    <div class="section-title">Terms explained plainly</div>
+    <p class="section-intro">No jargon for the sake of it. Here's every term you'll encounter — with what it actually means.</p>
+
+    <div class="glossary-list">
+      <div class="glossary-row"><div class="glossary-term">LLM</div><div class="glossary-def">Large Language Model. The core AI system. Predicts the next token based on patterns learned during training. Claude, GPT-4, Gemini — all LLMs.</div></div>
+      <div class="glossary-row"><div class="glossary-term">Context window</div><div class="glossary-def">Everything the model is reading right now — rules + conversation + files + history. When it fills up, the oldest content falls off.</div></div>
+      <div class="glossary-row"><div class="glossary-term">Token</div><div class="glossary-def">The unit the model reads and counts. Roughly ¾ of a word in English. Memory, cost, and speed are all measured in tokens.</div></div>
+      <div class="glossary-row"><div class="glossary-term">Hallucination</div><div class="glossary-def">When the model generates something plausible but wrong. It's not lying — it's predicting, and the prediction missed. Fix: better context and always verify.</div></div>
+      <div class="glossary-row"><div class="glossary-term">Temperature</div><div class="glossary-def">Controls randomness in the output. Low = predictable and conservative. High = more varied, more creative. Most consumer tools set this automatically.</div></div>
+      <div class="glossary-row"><div class="glossary-term">RAG</div><div class="glossary-def">Retrieval-Augmented Generation. Gives the model access to documents too large for the context window by searching for the most relevant chunks first. How Claude Skills and Tiger MCP's documentation search work.</div></div>
+      <div class="glossary-row"><div class="glossary-term">MCP</div><div class="glossary-def">Model Context Protocol. Open standard for connecting AI models to external tools and services. Introduced by Anthropic, November 2024. The USB port for AI.</div></div>
+      <div class="glossary-row"><div class="glossary-term">CLI</div><div class="glossary-def">Command Line Interface. Text-based interaction — no visual UI, just commands you type. Many Tiger Data users interact with our product this way.</div></div>
+      <div class="glossary-row"><div class="glossary-term">API</div><div class="glossary-def">Application Programming Interface. How software talks to other software. When Claude calls a tool, it uses an API. When our product exposes capabilities to agents, it does so through an API.</div></div>
+      <div class="glossary-row"><div class="glossary-term">Vibe-coding</div><div class="glossary-def">Using AI coding tools to write or modify code through natural language. "Fix the spacing on this button" typed into Claude Code instead of written manually.</div></div>
+      <div class="glossary-row"><div class="glossary-term">PR</div><div class="glossary-def">Pull Request. A proposed code change for review before it's merged into the main codebase. Relevant for designers: vibe-coding workflows end in a PR that engineering reviews and merges.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── vi. AI IN DESIGN WORK ── -->
+<div class="page" id="design-work">
+  <div class="section">
+    <div class="section-kicker">vi. AI in design work</div>
+    <div class="section-title">Two ways in</div>
+    <p class="section-intro">AI is entering design workflows in two fundamentally different ways. Knowing which mode you're in changes how you work — and what you should expect out of the tool.</p>
+
+    <div class="concept-grid" style="margin-bottom:56px;">
+      <div class="concept-card">
+        <div class="concept-label">Via A — AI inside tools</div>
+        <h3>Extra buttons in Figma</h3>
+        <p>Small tasks within the usual flow. Realistic copy, variations, translated screens, layout suggestions, layer renaming. Same way of working — just faster in places.</p>
+      </div>
+      <div class="concept-card">
+        <div class="concept-label">Via B — AI as the workspace</div>
+        <h3>The table, not the button</h3>
+        <p>Claude, Cursor, Figma Make, Claude Code. You describe what you want. The tool produces the artifact. A different mode entirely — you're having a conversation, not clicking.</p>
+      </div>
+    </div>
+
+    <h3 style="font-family:'Helvetica Neue',sans-serif;font-size:24px;font-weight:700;letter-spacing:-0.02em;margin-bottom:24px;">How the process is changing</h3>
+    <table class="compare-table">
+      <thead><tr><th>Before</th><th>Now</th></tr></thead>
+      <tbody>
+        <tr><td>Static specs in Figma</td><td>Interactive coded prototypes</td></tr>
+        <tr><td>Long handoffs</td><td>Continuous collaboration loops</td></tr>
+        <tr><td>Design ends at handoff</td><td>Design participates in shipping</td></tr>
+        <tr><td>Manual repetitive work</td><td>AI-assisted workflows</td></tr>
+        <tr><td>AI as occasional helper</td><td>AI as a thinking partner at every stage</td></tr>
+      </tbody>
+    </table>
+    <div class="callout" style="margin-top:32px;">The prototype increasingly <strong>is</strong> the spec.</div>
+  </div>
+</div>
+
+<!-- ── vii. TOOL GUIDE ── -->
+<div class="page" id="tool-guide">
+  <div class="section">
+    <div class="section-kicker">vii. Tool guide</div>
+    <div class="section-title">The right tool<br>for the job</div>
+    <p class="section-intro">These tools are not interchangeable — each has a distinct strength. The best habit is knowing which fits the task, not forcing everything through one favorite.</p>
+
+    <!-- Thinking -->
+    <div class="tools-group-label">Thinking & conversation</div>
+    <div class="tools-list">
+      <div class="tool-row">
+        <div class="tool-name">
+          <div class="tool-name-inner">
+            <div class="tool-logo">
+              <!-- Claude logo -->
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect width="18" height="18" rx="3" fill="#D97757"/><text x="9" y="13" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-weight="700" fill="white">C</text></svg>
+            </div>
+            Claude
+          </div>
+          <span class="tool-url">claude.ai</span>
+        </div>
+        <div class="tool-desc">Your main AI thinking partner. Reasons through problems, writes and refines copy, synthesizes research. Load it with files, skills, and project context and it behaves like a teammate who already knows your work.</div>
+        <div class="tool-best">UX writing, research synthesis, reviewing proposals, edge case brainstorming</div>
+      </div>
+      <div class="tool-row">
+        <div class="tool-name">
+          <div class="tool-name-inner">
+            <div class="tool-logo">
+              <!-- ChatGPT logo -->
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect width="18" height="18" rx="3" fill="#10A37F"/><text x="9" y="13" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="700" fill="white">GPT</text></svg>
+            </div>
+            ChatGPT
+          </div>
+          <span class="tool-url">chat.openai.com</span>
+        </div>
+        <div class="tool-desc">OpenAI's general-purpose assistant. Similar to Claude in capability. Good for a second opinion, quick questions, or image generation via DALL·E.</div>
+        <div class="tool-best">Quick questions, image generation, experimenting with prompts</div>
+      </div>
+      <div class="tool-row">
+        <div class="tool-name">
+          <div class="tool-name-inner">
+            <div class="tool-logo">
+              <!-- Gemini logo -->
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect width="18" height="18" rx="3" fill="#4285F4"/><text x="9" y="13" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="700" fill="white">G</text></svg>
+            </div>
+            Gemini
+          </div>
+          <span class="tool-url">gemini.google.com</span>
+        </div>
+        <div class="tool-desc">Google's AI assistant. Lives inside Google Workspace — Docs, Sheets, Slides, Gmail. Best if your workflow already runs on Google Drive.</div>
+        <div class="tool-best">Summarizing docs in Drive, Google Workspace tasks</div>
+      </div>
+    </div>
+
+    <!-- Coding -->
+    <div class="tools-group-label" style="margin-top:52px;">Coding & building</div>
+    <div class="tools-list">
+      <div class="tool-row">
+        <div class="tool-name">
+          <div class="tool-name-inner">
+            <div class="tool-logo">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect width="18" height="18" rx="3" fill="#1a1a18"/><text x="9" y="13" text-anchor="middle" font-family="monospace" font-size="8" font-weight="700" fill="#D97757">CC</text></svg>
+            </div>
+            Claude Code
+          </div>
+          <span class="tool-url">terminal / IDE</span>
+        </div>
+        <div class="tool-desc">Agentic coding tool that reads your codebase, runs commands, and makes changes directly. The main vibe-coding tool for designers — UI fixes, prototypes, pulling production flows into Figma via MCP.</div>
+        <div class="tool-best">UI fixes, interactive prototypes, running Skills, anything touching the codebase</div>
+      </div>
+      <div class="tool-row">
+        <div class="tool-name">
+          <div class="tool-name-inner">
+            <div class="tool-logo">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect width="18" height="18" rx="3" fill="#FE6034"/><text x="9" y="13" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" font-weight="700" fill="white">CUR</text></svg>
+            </div>
+            Cursor
+          </div>
+          <span class="tool-url">cursor.com</span>
+        </div>
+        <div class="tool-desc">VS Code with AI built throughout. Describe what you want in natural language — it edits, refactors, navigates. Connects to Figma MCP and Tiger MCP. More of an engineer's daily driver, but useful for designers working in code regularly.</div>
+        <div class="tool-best">FE implementation, working alongside engineers, code-aware review</div>
+      </div>
+      <div class="tool-row">
+        <div class="tool-name">
+          <div class="tool-name-inner">
+            <div class="tool-logo">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect width="18" height="18" rx="3" fill="#007ACC"/><text x="9" y="13" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="700" fill="white">VS</text></svg>
+            </div>
+            VS Code
+          </div>
+          <span class="tool-url">code.visualstudio.com</span>
+        </div>
+        <div class="tool-desc">The standard code editor. Not AI-native, but works with GitHub Copilot. The most familiar environment for engineers — useful when collaborating on the same files.</div>
+        <div class="tool-best">Occasional code work, code review alongside engineers</div>
+      </div>
+      <div class="tool-row">
+        <div class="tool-name">
+          <div class="tool-name-inner">
+            <div class="tool-logo">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect width="18" height="18" rx="3" fill="#10A37F"/><text x="9" y="13" text-anchor="middle" font-family="Arial,sans-serif" font-size="7" font-weight="700" fill="white">CDX</text></svg>
+            </div>
+            Codex
+          </div>
+          <span class="tool-url">platform.openai.com</span>
+        </div>
+        <div class="tool-desc">OpenAI's agentic coding tool, similar to Claude Code. Less relevant for daily design work — good to know it exists as a comparison point.</div>
+        <div class="tool-best">Engineering tasks — not a primary design tool</div>
+      </div>
+    </div>
+
+    <!-- Design -->
+    <div class="tools-group-label" style="margin-top:52px;">Design & prototyping</div>
+    <div class="tools-list">
+      <div class="tool-row">
+        <div class="tool-name">
+          <div class="tool-name-inner">
+            <div class="tool-logo">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect width="18" height="18" rx="3" fill="#D97757"/><text x="9" y="13" text-anchor="middle" font-family="Georgia,serif" font-size="7" font-weight="700" fill="white">C·D</text></svg>
+            </div>
+            Claude Design
+          </div>
+          <span class="tool-url">claude.ai/design</span>
+        </div>
+        <div class="tool-desc">A mode within Claude for generating UI. Produces HTML mockups and design specs through conversation. Load it with Tiger Data's design system context to produce more accurate output.</div>
+        <div class="tool-best">Early-stage UI exploration, generating coded mockups from a description</div>
+      </div>
+      <div class="tool-row">
+        <div class="tool-name">
+          <div class="tool-name-inner">
+            <div class="tool-logo">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect width="18" height="18" rx="3" fill="#1E1E1E"/><circle cx="6" cy="9" r="3" fill="#F24E1E"/><circle cx="12" cy="6" r="3" fill="#A259FF"/><circle cx="12" cy="12" r="3" fill="#0ACF83"/></svg>
+            </div>
+            Figma Make
+          </div>
+          <span class="tool-url">figma.com/make</span>
+        </div>
+        <div class="tool-desc">A native Figma tool powered by Claude. Select a frame, describe the interaction, Make generates a working prototype with React code. Make Kits (early access) can import your Figma library and generate real components from your tokens.</div>
+        <div class="tool-best">Turning static designs into interactive prototypes, designer-driven prototyping</div>
+      </div>
+      <div class="tool-row">
+        <div class="tool-name">
+          <div class="tool-name-inner">
+            <div class="tool-logo">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect width="18" height="18" rx="3" fill="#1a1a18"/><text x="9" y="13" text-anchor="middle" font-family="Georgia,serif" font-size="10" font-weight="700" fill="#F4FF7D">P</text></svg>
+            </div>
+            Paper
+          </div>
+          <span class="tool-url">paper.design</span>
+        </div>
+        <div class="tool-desc">AI-native canvas where what you draw is real HTML and CSS — not a picture of UI. Still in alpha but solves the design-to-code gap at the source. Has an MCP server so agents can read and write to the canvas.</div>
+        <div class="tool-best">Experimental prototyping — worth watching, not yet production-ready</div>
+      </div>
+      <div class="tool-row">
+        <div class="tool-name">
+          <div class="tool-name-inner">
+            <div class="tool-logo">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect width="18" height="18" rx="3" fill="#4B7BFF"/><text x="9" y="13" text-anchor="middle" font-family="Georgia,serif" font-size="10" font-weight="700" fill="white">✏</text></svg>
+            </div>
+            Pencil
+          </div>
+          <span class="tool-url">pencil.di</span>
+        </div>
+        <div class="tool-desc">Design tool with Claude Code built directly into the canvas. Design and generate code in one place. In early access, free, and lower learning curve than a full code editor.</div>
+        <div class="tool-best">Lightweight prototyping with code output, no tool-switching</div>
+      </div>
+    </div>
+
+    <!-- Research -->
+    <div class="tools-group-label" style="margin-top:52px;">Research & synthesis</div>
+    <div class="tools-list">
+      <div class="tool-row">
+        <div class="tool-name">
+          <div class="tool-name-inner">
+            <div class="tool-logo">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect width="18" height="18" rx="3" fill="#4285F4"/><text x="9" y="13" text-anchor="middle" font-family="Arial,sans-serif" font-size="7" font-weight="700" fill="white">NLM</text></svg>
+            </div>
+            NotebookLM
+          </div>
+          <span class="tool-url">notebooklm.google.com</span>
+        </div>
+        <div class="tool-desc">Google's research synthesis tool. Upload interview notes, recordings, reports, support tickets — then query them. Can also generate audio summaries of long source material.</div>
+        <div class="tool-best">Synthesizing research after interviews, making sense of large qualitative datasets</div>
+      </div>
+    </div>
+
+    <!-- Quick ref table -->
+    <h3 style="font-family:'Helvetica Neue',sans-serif;font-size:22px;font-weight:700;letter-spacing:-0.02em;margin:56px 0 20px;">Quick reference</h3>
+    <table class="compare-table">
+      <thead><tr><th>Task</th><th>Tool</th></tr></thead>
+      <tbody class="no-strike">
+        <tr><td>Thinking through a complex design problem</td><td>Claude</td></tr>
+        <tr><td>UX writing and copy</td><td>Claude + UX writing skill</td></tr>
+        <tr><td>Quick question or second opinion</td><td>ChatGPT or Gemini</td></tr>
+        <tr><td>Research synthesis after interviews</td><td>NotebookLM</td></tr>
+        <tr><td>Fixing a small UI bug</td><td>Claude Code</td></tr>
+        <tr><td>Building an interactive prototype</td><td>Claude Code or Figma Make</td></tr>
+        <tr><td>Pulling production UI into Figma</td><td>Claude Code + Figma MCP</td></tr>
+        <tr><td>Exploring a UI concept quickly</td><td>Claude Design</td></tr>
+        <tr><td>Working alongside engineers</td><td>Cursor or VS Code</td></tr>
+        <tr><td>Daily design work</td><td>Figma + Figma Make</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ── viii. WHAT STAYS HUMAN ── -->
+<div class="page" id="habits">
+  <div class="section">
+    <div class="section-kicker">viii. What stays human</div>
+    <div class="section-title">The things AI<br>can't replicate</div>
+    <p class="section-intro">As implementation gets faster, the differentiators shift. These are the skills that grow in importance — not despite AI, but because of it.</p>
+
+    <div class="value-grid" style="margin-bottom:64px;">
+      <div class="value-cell">
+        <div class="value-cell-num">01</div>
+        <h3>Product judgment</h3>
+        <p>Knowing what to build and what not to. Prioritizing based on user value and product coherence.</p>
+      </div>
+      <div class="value-cell">
+        <div class="value-cell-num">02</div>
+        <h3>Interaction quality</h3>
+        <p>How things feel in motion — transitions, feedback, affordances. The details that make an interface trustworthy.</p>
+      </div>
+      <div class="value-cell">
+        <div class="value-cell-num">03</div>
+        <h3>Clarity</h3>
+        <p>Taking complex systems and making them feel simple. Writing, hierarchy, information architecture that reduces cognitive load.</p>
+      </div>
+      <div class="value-cell">
+        <div class="value-cell-num">04</div>
+        <h3>System coherence</h3>
+        <p>Keeping the product feeling like one thing as it grows — consistent patterns and language across every surface.</p>
+      </div>
+      <div class="value-cell">
+        <div class="value-cell-num">05</div>
+        <h3>Customer empathy</h3>
+        <p>Deep understanding of who uses this, their context, mental models, and what success actually looks like for them.</p>
+      </div>
+      <div class="value-cell" style="background:var(--black);">
+        <div class="value-cell-num" style="color:var(--gray-700);">—</div>
+        <h3 style="color:var(--white);">AI accelerates execution.</h3>
+        <p style="color:var(--gray-500);">It does not decide what's worth building, what's worth shipping, or what actually serves the user. That's still yours.</p>
+      </div>
+    </div>
+
+    <div class="section-kicker" style="margin-top:0;">Three habits</div>
+    <div class="section-title" style="font-size:clamp(30px,4.5vw,48px);margin-bottom:32px;">That make the difference</div>
+
+    <div class="habits-list">
+      <div class="habit-row">
+        <div class="habit-n">1</div>
+        <div class="habit-body">
+          <strong>Care for the context</strong>
+          <p>What goes into the window decides what comes out. Paste the document. Give the example. Define the format. The more specific the input, the more useful the output.</p>
+        </div>
+      </div>
+      <div class="habit-row">
+        <div class="habit-n">2</div>
+        <div class="habit-body">
+          <strong>Package what you repeat</strong>
+          <p>If you've explained the same thing to AI three times, make it a skill. If you invoke it often, give it a command. This is how individual knowledge becomes team knowledge.</p>
+        </div>
+      </div>
+      <div class="habit-row">
+        <div class="habit-n">3</div>
+        <div class="habit-body">
+          <strong>Always verify</strong>
+          <p>AI is fluent. Fluency is not the same as truth. Data, copy, dimensions, edge cases — if you're shipping it, you review it.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CLOSER -->
+<div class="page">
+  <div class="closer">
+    <div class="closer-mark">· · ·</div>
+    <div class="closer-headline">The future of design<br>is not less design.</div>
+    <p class="closer-sub">More judgment. More systems thinking. More responsibility for quality. More proximity to the product itself. AI changes the tools. Our job is still to make complex things feel simple, trustworthy, and useful.</p>
+    <div class="closer-byline">
+      <div class="closer-avatar">CH</div>
+      <div>
+        <div class="closer-name">Cami Hirthe Memelsdorff</div>
+        <div class="closer-role">Designer · Tiger Data · Q2 2026</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
