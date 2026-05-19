@@ -1,9 +1,10 @@
-import { motion, useScroll, useTransform } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence, useScroll, useTransform } from "motion/react";
+import { useState } from "react";
 import TigerDataLogo from "../imports/TigerDataTigerData/TigerDataTigerData";
 
 export default function App() {
   const { scrollYProgress } = useScroll();
+  const [navOpen, setNavOpen] = useState(false);
 
   // Smooth gradient blob scaling and opacity based on scroll - bigger at the end
   const blobScale = useTransform(scrollYProgress, [0, 0.7, 1], [1, 1.5, 4]);
@@ -101,7 +102,7 @@ export default function App() {
       {/* Content */}
       <div className="relative z-10">
         {/* Floating sidebar navigation - rotated on the left edge */}
-        <div className="fixed left-[108px] bottom-12 z-40 max-md:hidden">
+        <div className="fixed left-[108px] bottom-12 z-40 hidden xl:block">
           <div style={{ transform: 'rotate(-90deg)', transformOrigin: 'bottom left' }}>
             <div className="flex items-center gap-3">
               <div className="font-['Space_Mono'] text-[10px] font-bold tracking-[0.18em] uppercase text-[#B4B4AC] whitespace-nowrap">
@@ -145,6 +146,57 @@ export default function App() {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Mobile nav toggle */}
+        <div className="fixed left-4 bottom-5 z-40 xl:hidden flex flex-col items-start gap-2">
+          <AnimatePresence>
+            {navOpen && (
+              <motion.div
+                className="glass-card rounded p-3 flex flex-col gap-1.5"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 8 }}
+                transition={{ duration: 0.2, ease: "easeOut" }}
+              >
+                <div className="font-['Space_Mono'] text-[10px] font-bold tracking-[0.18em] uppercase text-[#B4B4AC] mb-1 px-1">
+                  / Content
+                </div>
+                {[
+                  { href: '#fundamentals', text: '1. Fundamentals' },
+                  { href: '#system', text: '2. The system' },
+                  { href: '#rules', text: '3. Rules, Skills & Commands' },
+                  { href: '#tools-mcp', text: '4. Tools & MCP' },
+                  { href: '#glossary', text: '5. Glossary' },
+                  { href: '#design-work', text: '6. AI in design work' },
+                  { href: '#tool-guide', text: '7. Tool guide' },
+                  { href: '#habits', text: '8. What stays human' },
+                ].map((item, i) => (
+                  <a
+                    key={i}
+                    href={item.href}
+                    onClick={() => setNavOpen(false)}
+                    className="font-['Space_Mono'] text-[10px] font-bold tracking-[0.1em] uppercase text-[#8C8C84] border border-[#D4D4CC] px-3 py-1.5 rounded transition-all hover:border-[#080807] hover:text-[#080807] hover:bg-white whitespace-nowrap"
+                  >
+                    {item.text}
+                  </a>
+                ))}
+              </motion.div>
+            )}
+          </AnimatePresence>
+          <motion.button
+            className="font-['Space_Mono'] text-[10px] font-bold tracking-[0.18em] uppercase border px-3 py-1.5 rounded transition-all whitespace-nowrap"
+            style={{
+              color: navOpen ? '#080807' : '#8C8C84',
+              borderColor: navOpen ? '#080807' : '#D4D4CC',
+              backgroundColor: 'white',
+            }}
+            onClick={() => setNavOpen(v => !v)}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+          >
+            {navOpen ? '× close' : '/ nav'}
+          </motion.button>
         </div>
 
         {/* Scroll to top button */}
@@ -240,7 +292,7 @@ export default function App() {
 
 
           {/* i. Fundamentals Section */}
-          <InViewSection id="fundamentals">
+          <Section id="fundamentals">
             <div className="py-[120px] max-md:py-[72px]">
               <div className="font-['Space_Mono'] text-[10px] font-bold tracking-[0.16em] uppercase text-[#8C8C84] mb-4 flex items-center gap-1.5">
                 <span className="font-bold">/</span> 1. Fundamentals
@@ -257,7 +309,7 @@ export default function App() {
                 A Large Language Model is a statistical prediction system. It has read an enormous amount of text and learned one thing: <em>what word comes next.</em> That's it. Everything else is a consequence of doing that one thing extremely well at scale.
               </p>
 
-              <div className="grid grid-cols-2 gap-0 border border-[#D4D4CC] rounded overflow-hidden mb-12 max-md:grid-cols-1">
+              <div className="grid grid-cols-2 gap-0 glass-card rounded overflow-hidden mb-12 max-md:grid-cols-1">
                 {[
                   { label: 'What it is', title: 'A prediction engine', desc: ['Trained on massive amounts of text', 'Predicts the next token based on patterns learned during training', 'Claude, GPT-4, and Gemini are all LLMs'] },
                   { label: 'What it is NOT', title: 'Not a source of truth', desc: ['Not a person', 'Not a database', 'Not a search engine', 'It sounds confident because it predicts coherent language — not because it knows things'] }
@@ -308,7 +360,7 @@ export default function App() {
                 AI only sees what's in its current context window — everything it's reading at once. When the window fills, the oldest content falls off. It doesn't "forget" what you said. It just isn't reading it anymore.
               </p>
 
-              <div className="flex flex-col gap-px mb-0 border border-[#080807]/20 rounded overflow-hidden">
+              <div className="flex flex-col gap-px mb-0 glass-card rounded overflow-hidden">
                 {[
                   { label: 'System rules', val: 'Tone, format, persona, limits — set before the conversation starts' },
                   { label: 'Your message', val: 'The prompt you type right now' },
@@ -329,7 +381,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="bg-transparent border-l-[3px] border-[#080807] p-5 mt-8 mb-7 text-[16px] text-[#080807] leading-[1.75] rounded-r">
+              <div className="glass-accent border-l-[3px] border-[#080807] p-5 mt-8 mb-7 text-[16px] text-[#080807] leading-[1.75] rounded-r">
                 <strong className="font-medium">The key principle:</strong> the quality of the output depends entirely on the quality of what you put in. Good context → useful output. Bad context → generic output.
               </div>
 
@@ -340,14 +392,14 @@ export default function App() {
               <p className="text-[16px] text-[#484844] leading-[1.9] mb-6">
                 This is why it hallucinates confidently. It's not lying — it's predicting the most plausible continuation of your conversation. If the context doesn't contain the right information, it fills the gap with something that <em>sounds</em> right.
               </p>
-              <div className="bg-transparent border-l-[3px] border-[#080807] p-5 text-[16px] text-[#080807] leading-[1.75] rounded-r">
+              <div className="glass-accent border-l-[3px] border-[#080807] p-5 text-[16px] text-[#080807] leading-[1.75] rounded-r">
                 The fix is always the same: give it better context, and always verify the output.
               </div>
             </div>
-          </InViewSection>
+          </Section>
 
           {/* ii. The System */}
-          <InViewSection id="system">
+          <Section id="system">
             <div className="py-[120px] max-md:py-[72px]">
               <div className="font-['Space_Mono'] text-[10px] font-bold tracking-[0.16em] uppercase text-[#8C8C84] mb-4 flex items-center gap-1.5">
                 <span className="font-bold">/</span> 2. The system
@@ -359,7 +411,7 @@ export default function App() {
                 Chat vs. Agent
               </h2>
 
-              <div className="grid grid-cols-2 gap-0 border border-[#D4D4CC] my-8 rounded overflow-hidden max-md:grid-cols-1">
+              <div className="grid grid-cols-2 gap-0 glass-card my-8 rounded overflow-hidden max-md:grid-cols-1">
                 <motion.div className="bg-transparent p-8 border-r border-[#D4D4CC]" whileHover={{ scale: 1.01 }} transition={{ type: "spring", stiffness: 300, damping: 20 }}>
                   <div className="font-['Space_Mono'] text-[10px] font-bold tracking-[0.18em] uppercase text-[#8C8C84] mb-3">Mode A</div>
                   <h3 className="font-['Helvetica_Neue',Helvetica,Arial,sans-serif] text-[24px] font-bold tracking-[-0.02em] mb-3 text-[#080807]">Chat</h3>
@@ -376,10 +428,10 @@ export default function App() {
                 Most tools today sit somewhere in between. Knowing which mode you're in helps you prompt better and set the right expectations.
               </p>
             </div>
-          </InViewSection>
+          </Section>
 
           {/* iii. Rules, Skills & Commands */}
-          <InViewSection id="rules">
+          <Section id="rules">
             <div className="py-[120px] max-md:py-[72px]">
               <div className="font-['Space_Mono'] text-[10px] font-bold tracking-[0.16em] uppercase text-[#8C8C84] mb-4 flex items-center gap-1.5">
                 <span className="font-bold">/</span> 3. Rules, Skills & Commands
@@ -406,7 +458,7 @@ export default function App() {
                   <p className="text-[16px] text-[#484844] leading-[1.9] mb-6">
                     Rules are instructions the model reads before every conversation. They define personality, tone, format, and limits. The most stable layer of the system. Set them in Claude Projects, custom GPTs, or any tool with a system prompt — and forget about them. They run in the background every time.
                   </p>
-                  <div className="grid grid-cols-[1fr_1fr] gap-0 border border-[#D4D4CC] mb-6 rounded overflow-hidden max-md:grid-cols-1">
+                  <div className="grid grid-cols-[1fr_1fr] gap-0 glass-card mb-6 rounded overflow-hidden max-md:grid-cols-1">
                     <div className="flex flex-col gap-0 border-r border-[#D4D4CC]">
                       {[
                         { label: 'Where to set them', text: 'Claude Projects system prompt, custom GPTs, Cursor rules file' },
@@ -460,7 +512,7 @@ export default function App() {
                   <p className="text-[16px] text-[#484844] leading-[1.9] mb-6">
                     Skills are Small markdown documents that tell the model how to do a specific task. You write them once — the model follows that method every time it's relevant, without you re-explaining it. The rule of thumb: if you've explained the same thing to AI three times, it should be a skill. Think of them as playbooks for recurring work.
                   </p>
-                  <div className="grid grid-cols-3 gap-0 border border-[#D4D4CC] mb-6 rounded overflow-hidden max-md:grid-cols-1">
+                  <div className="grid grid-cols-3 gap-0 glass-card mb-6 rounded overflow-hidden max-md:grid-cols-1">
                     <div className="bg-transparent p-4 border-r border-[#D4D4CC]">
                       <strong className="block font-['Space_Mono'] text-[10px] font-bold tracking-[0.14em] uppercase text-[#8C8C84] mb-2">Where you create them</strong>
                       <p className="text-[16px] text-[#484844] leading-[1.6]">A markdown file in a folder the model can access — a GitHub repo, a Claude Project, a folder in Cursor.</p>
@@ -490,7 +542,7 @@ export default function App() {
                       ))}
                     </div>
                   </div>
-                  <div className="bg-transparent border-l-[3px] border-[#B4B4AC] p-5 text-[16px] text-[#484844] leading-[1.75] rounded-r mb-3">
+                  <div className="glass-accent border-l-[3px] border-[#B4B4AC] p-5 text-[16px] text-[#484844] leading-[1.75] rounded-r mb-3">
                     <strong className="font-medium">In practice for us:</strong> We are adding all skills to the shared GitHub AI repository, so everyone builds from the same base: <a href="https://github.com/timescale/td-aiguide" className="underline">https://github.com/timescale/td-aiguide</a>
                   </div>
                   <p className="text-[16px] text-[#484844] leading-[1.75]">
@@ -514,7 +566,7 @@ export default function App() {
                   <p className="text-[16px] text-[#484844] leading-[1.9] mb-6">
                     Skills are <em>what</em> the model knows how to do. Commands are <em>how</em> you call it without explaining anything. One word, one keystroke, full workflow.
                   </p>
-                  <div className="grid grid-cols-2 gap-0 border border-[#D4D4CC] mb-6 rounded overflow-hidden max-md:grid-cols-1">
+                  <div className="grid grid-cols-2 gap-0 glass-card mb-6 rounded overflow-hidden max-md:grid-cols-1">
                     <div className="bg-transparent p-4 border-r border-[#D4D4CC]">
                       <strong className="block font-['Space_Mono'] text-[10px] font-bold tracking-[0.14em] uppercase text-[#8C8C84] mb-2">Where you set them</strong>
                       <p className="text-[16px] text-[#484844] leading-[1.6]">Claude Projects, custom GPTs, or any tool that supports slash commands.</p>
@@ -534,16 +586,16 @@ export default function App() {
                       ))}
                     </div>
                   </div>
-                  <div className="bg-transparent border-l-[3px] border-[#080807] p-5 text-[16px] text-[#080807] leading-[1.75] rounded-r">
+                  <div className="glass-accent border-l-[3px] border-[#080807] p-5 text-[16px] text-[#080807] leading-[1.75] rounded-r">
                     <strong className="font-medium">The compound effect:</strong> Rules define how the model behaves. Skills define what it knows how to do. Commands make it instant. Together they turn a generic AI into a tool that works like a trained member of your team.
                   </div>
                 </div>
               </div>
             </div>
-          </InViewSection>
+          </Section>
 
           {/* iv. Tools & MCP */}
-          <InViewSection id="tools-mcp">
+          <Section id="tools-mcp">
             <div className="py-[120px] max-md:py-[72px]">
               <div className="font-['Space_Mono'] text-[10px] font-bold tracking-[0.16em] uppercase text-[#8C8C84] mb-4 flex items-center gap-1.5">
                 <span className="font-bold">/</span> 4. Tools & MCP
@@ -575,7 +627,7 @@ export default function App() {
                 Before MCP, every integration between a model and an external tool was custom-built. Connecting Claude to Figma required different code than connecting it to Jira or Notion. N models × N tools = a different custom integration for every combination. Think of it as the USB port for AI — a universal connector that replaces a drawer full of proprietary cables.
               </p>
 
-              <div className="grid grid-cols-2 gap-0 border border-[#D4D4CC] my-8 rounded overflow-hidden max-md:grid-cols-1">
+              <div className="grid grid-cols-2 gap-0 glass-card my-8 rounded overflow-hidden max-md:grid-cols-1">
                 <motion.div className="bg-transparent p-6 border-r border-[#D4D4CC]" whileHover={{ scale: 1.01 }} transition={{ type: "spring", stiffness: 300, damping: 20 }}>
                   <div className="font-['Space_Mono'] text-[10px] font-bold tracking-[0.18em] uppercase text-[#8C8C84] mb-3">Before MCP</div>
                   <p className="text-[16px] text-[#484844] leading-[1.75]">
@@ -590,7 +642,7 @@ export default function App() {
                 </motion.div>
               </div>
 
-              <div className="bg-transparent border-l-[3px] border-[#080807] p-5 mb-12 text-[16px] text-[#080807] leading-[1.75] rounded-r">
+              <div className="glass-accent border-l-[3px] border-[#080807] p-5 mb-12 text-[16px] text-[#080807] leading-[1.75] rounded-r">
                 <strong className="font-medium">Example — Figma MCP:</strong> When you connect the Figma MCP to Claude Code, Claude can read your actual Figma file structure — layers, components, styles, tokens — without you copying anything manually. You share a Figma link, and the AI reads the real design data. Same protocol, works with Cursor, Claude Code, or any other MCP-compatible tool.
               </div>
 
@@ -603,7 +655,7 @@ export default function App() {
                 What that means in practice — a developer can ask their AI assistant:
               </p>
 
-              <div className="flex flex-col gap-px border border-[#080807]/20 rounded overflow-hidden mb-8">
+              <div className="flex flex-col gap-px glass-card rounded overflow-hidden mb-8">
                 {[
                   { title: '"List my database services"', desc: 'the AI calls tiger_service_list() and returns the current state' },
                   { title: '"Create a new TimescaleDB service in eu-central-1"', desc: 'the AI calls tiger_service_create() and provisions it' },
@@ -625,14 +677,14 @@ export default function App() {
                 Beyond service management, Tiger MCP also gives AI assistants access to Tiger Data's documentation and expert guides — so the AI doesn't just manage the product, it knows how to use it well. This is backed by Tiger Data's 10+ years of PostgreSQL experience, distilled into built-in prompts and skills covering schema design, query tuning, migrations, and more.
               </p>
 
-              <div className="bg-transparent border-l-[3px] border-[#B4B4AC] p-5 text-[16px] text-[#484844] leading-[1.75] rounded-r">
+              <div className="glass-accent border-l-[3px] border-[#B4B4AC] p-5 text-[16px] text-[#484844] leading-[1.75] rounded-r">
                 <strong className="font-medium">Why this matters for design:</strong> Tiger MCP is a live example of what we design. When we define tool names, descriptions, and command structures for our product's MCP server, we're making UX decisions — just not on a screen. A confusing tool description is a UX failure just as much as a confusing button label. This is part of what "UX is everywhere" means for us.
               </div>
             </div>
-          </InViewSection>
+          </Section>
 
           {/* v. Glossary */}
-          <InViewSection id="glossary">
+          <Section id="glossary">
             <div className="py-[120px] max-md:py-[72px]">
               <div className="font-['Space_Mono'] text-[10px] font-bold tracking-[0.16em] uppercase text-[#8C8C84] mb-4 flex items-center gap-1.5">
                 <span className="font-bold">/</span> 5. Glossary
@@ -641,7 +693,7 @@ export default function App() {
                 Terms you'll encounter — explained plainly
               </h2>
 
-              <div className="flex flex-col gap-px border border-[#080807]/20 rounded overflow-hidden">
+              <div className="flex flex-col gap-px glass-card rounded overflow-hidden">
                 {[
                   { term: 'LLM', def: 'Large Language Model. The core AI system. Predicts the next token based on patterns learned during training. Claude, GPT-4, Gemini are all LLMs.' },
                   { term: 'Context window', def: 'Everything the model is reading right now. Rules + conversation + files + history. When it fills up, the oldest content falls off.' },
@@ -666,10 +718,10 @@ export default function App() {
                 ))}
               </div>
             </div>
-          </InViewSection>
+          </Section>
 
           {/* vi. AI in Design Work */}
-          <InViewSection id="design-work">
+          <Section id="design-work">
             <div className="py-[120px] max-md:py-[72px]">
               <div className="font-['Space_Mono'] text-[10px] font-bold tracking-[0.16em] uppercase text-[#8C8C84] mb-4 flex items-center gap-1.5">
                 <span className="font-bold">/</span> 6. AI in design work
@@ -681,7 +733,7 @@ export default function App() {
                 AI is entering design workflows in two fundamentally different ways. Knowing which mode you're in changes how you work — and what you should expect out of the tool.
               </p>
 
-              <div className="grid grid-cols-2 gap-0 border border-[#D4D4CC] rounded overflow-hidden mb-14 max-md:grid-cols-1">
+              <div className="grid grid-cols-2 gap-0 glass-card rounded overflow-hidden mb-14 max-md:grid-cols-1">
                 {[
                   { label: 'Via A', title: 'AI inside tools', desc: 'Small tasks within the usual flow. Generate realistic copy, create variations, translate screens, suggest layouts, rename layers. An extra button inside Figma. Same way of working.' },
                   { label: 'Via B', title: 'AI as the workspace', desc: 'A different mode entirely. Claude, Cursor, Figma Make, Claude Code. You describe what you want in a conversation. The tool produces the artifact. Not a button — a whole new way of working.' }
@@ -706,36 +758,38 @@ export default function App() {
               </div>
 
               <h3 className="font-['Helvetica_Neue',Helvetica,Arial,sans-serif] text-[32px] font-bold tracking-[-0.02em] mb-6 text-[#080807]">How the process is changing</h3>
-              <table className="w-full border-collapse text-[16px] mb-2">
-                <thead>
-                  <tr>
-                    <th className="font-['Space_Mono'] text-[10px] font-bold tracking-[0.16em] uppercase text-[#8C8C84] text-left py-2.5 pr-5 border-b-2 border-[#080807]/20">Before</th>
-                    <th className="font-['Space_Mono'] text-[10px] font-bold tracking-[0.16em] uppercase text-[#8C8C84] text-left py-2.5 pr-5 border-b-2 border-[#080807]/20">Now</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[
-                    ['Static specs in Figma', 'Interactive coded prototypes'],
-                    ['Long handoffs', 'Continuous collaboration loops'],
-                    ['Design ends at handoff', 'Design participates in shipping'],
-                    ['Manual repetitive work', 'AI-assisted workflows'],
-                    ['AI as occasional helper', 'AI as a thinking partner at every stage']
-                  ].map((row, i) => (
-                    <tr key={i}>
-                      <td className="py-4 pr-5 border-b border-[#080807]/20 align-top leading-[1.75] text-[#8C8C84] text-[16px] line-through decoration-[#B4B4AC] w-[45%]">{row[0]}</td>
-                      <td className="py-4 pr-5 border-b border-[#080807]/20 align-top leading-[1.75] text-[#080807] font-medium">{row[1]}</td>
+              <div className="glass-card rounded overflow-hidden mb-2">
+                <table className="w-full border-collapse text-[16px]">
+                  <thead>
+                    <tr>
+                      <th className="font-['Space_Mono'] text-[10px] font-bold tracking-[0.16em] uppercase text-[#8C8C84] text-left py-2.5 pr-5 pl-4 border-b-2 border-[#080807]/20">Before</th>
+                      <th className="font-['Space_Mono'] text-[10px] font-bold tracking-[0.16em] uppercase text-[#8C8C84] text-left py-2.5 pr-5 border-b-2 border-[#080807]/20">Now</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-              <div className="bg-transparent border-l-[3px] border-[#080807] p-5 mt-8 text-[16px] text-[#080807] leading-[1.75] rounded-r">
+                  </thead>
+                  <tbody>
+                    {[
+                      ['Static specs in Figma', 'Interactive coded prototypes'],
+                      ['Long handoffs', 'Continuous collaboration loops'],
+                      ['Design ends at handoff', 'Design participates in shipping'],
+                      ['Manual repetitive work', 'AI-assisted workflows'],
+                      ['AI as occasional helper', 'AI as a thinking partner at every stage']
+                    ].map((row, i) => (
+                      <tr key={i}>
+                        <td className="py-4 pl-4 pr-5 border-b border-[#080807]/20 align-top leading-[1.75] text-[#8C8C84] text-[16px] line-through decoration-[#B4B4AC] w-[45%]">{row[0]}</td>
+                        <td className="py-4 pr-5 border-b border-[#080807]/20 align-top leading-[1.75] text-[#080807] font-medium">{row[1]}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="glass-accent border-l-[3px] border-[#080807] p-5 mt-8 text-[16px] text-[#080807] leading-[1.75] rounded-r">
                 The prototype increasingly <strong className="font-medium">is</strong> the spec.
               </div>
             </div>
-          </InViewSection>
+          </Section>
 
           {/* vii. Tool Guide */}
-          <InViewSection id="tool-guide">
+          <Section id="tool-guide">
             <div className="py-[120px] max-md:py-[72px]">
               <div className="font-['Space_Mono'] text-[10px] font-bold tracking-[0.16em] uppercase text-[#8C8C84] mb-4 flex items-center gap-1.5">
                 <span className="font-bold">/</span> 7. Tool guide
@@ -789,40 +843,42 @@ export default function App() {
 
               {/* Quick reference */}
               <h3 className="font-['Helvetica_Neue',Helvetica,Arial,sans-serif] text-[32px] font-bold tracking-[-0.02em] my-14 text-[#080807]">Quick reference — which tool for what</h3>
-              <table className="w-full border-collapse text-[16px] mb-2">
-                <thead>
-                  <tr>
-                    <th className="font-['Space_Mono'] text-[10px] font-bold tracking-[0.16em] uppercase text-[#8C8C84] text-left py-2.5 pr-5 border-b-2 border-[#080807]/20">Task</th>
-                    <th className="font-['Space_Mono'] text-[10px] font-bold tracking-[0.16em] uppercase text-[#8C8C84] text-left py-2.5 pr-5 border-b-2 border-[#080807]/20">Tool</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[
-                    ['Thinking through a complex design problem', 'Claude'],
-                    ['Reviewing a proposal or document', 'Claude'],
-                    ['UX writing and copy', 'Claude (with UX writing skill)'],
-                    ['Quick question or second opinion', 'ChatGPT or Gemini'],
-                    ['Research synthesis after user interviews', 'NotebookLM'],
-                    ['Fixing a small UI bug in code', 'Claude Code'],
-                    ['Building an interactive prototype', 'Claude Code or Figma Make'],
-                    ['Pulling production UI into Figma', 'Claude Code + Figma MCP'],
-                    ['Exploring a UI concept quickly', 'Claude Design'],
-                    ['Designing + generating code in one step', 'Paper or Pencil (experimental)'],
-                    ['Working alongside engineers in the codebase', 'Cursor or VS Code'],
-                    ['Daily design work', 'Figma (+ Figma Make for prototypes)']
-                  ].map((row, i) => (
-                    <tr key={i}>
-                      <td className="py-4 pr-5 border-b border-[#080807]/20 align-top leading-[1.75] text-[#484844]">{row[0]}</td>
-                      <td className="py-4 pr-5 border-b border-[#080807]/20 align-top leading-[1.75] text-[#080807] font-medium">{row[1]}</td>
+              <div className="glass-card rounded overflow-hidden mb-2">
+                <table className="w-full border-collapse text-[16px]">
+                  <thead>
+                    <tr>
+                      <th className="font-['Space_Mono'] text-[10px] font-bold tracking-[0.16em] uppercase text-[#8C8C84] text-left py-2.5 pl-4 pr-5 border-b-2 border-[#080807]/20">Task</th>
+                      <th className="font-['Space_Mono'] text-[10px] font-bold tracking-[0.16em] uppercase text-[#8C8C84] text-left py-2.5 pr-5 border-b-2 border-[#080807]/20">Tool</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {[
+                      ['Thinking through a complex design problem', 'Claude'],
+                      ['Reviewing a proposal or document', 'Claude'],
+                      ['UX writing and copy', 'Claude (with UX writing skill)'],
+                      ['Quick question or second opinion', 'ChatGPT or Gemini'],
+                      ['Research synthesis after user interviews', 'NotebookLM'],
+                      ['Fixing a small UI bug in code', 'Claude Code'],
+                      ['Building an interactive prototype', 'Claude Code or Figma Make'],
+                      ['Pulling production UI into Figma', 'Claude Code + Figma MCP'],
+                      ['Exploring a UI concept quickly', 'Claude Design'],
+                      ['Designing + generating code in one step', 'Paper or Pencil (experimental)'],
+                      ['Working alongside engineers in the codebase', 'Cursor or VS Code'],
+                      ['Daily design work', 'Figma (+ Figma Make for prototypes)']
+                    ].map((row, i) => (
+                      <tr key={i}>
+                        <td className="py-4 pl-4 pr-5 border-b border-[#080807]/20 align-top leading-[1.75] text-[#484844]">{row[0]}</td>
+                        <td className="py-4 pr-5 border-b border-[#080807]/20 align-top leading-[1.75] text-[#080807] font-medium">{row[1]}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </InViewSection>
+          </Section>
 
           {/* viii. What Stays Human */}
-          <InViewSection id="habits">
+          <Section id="habits">
             <div className="py-[120px] max-md:py-[72px]">
               <div className="font-['Space_Mono'] text-[10px] font-bold tracking-[0.16em] uppercase text-[#8C8C84] mb-4 flex items-center gap-1.5">
                 <span className="font-bold">/</span> 8. What stays human
@@ -845,7 +901,7 @@ export default function App() {
                 ].map((cell, i) => (
                   <motion.div
                     key={i}
-                    className="p-7 border border-[#080807]/20 rounded"
+                    className="p-7 glass-card rounded"
                     whileHover={{ scale: 1.01 }}
                     transition={{ type: "spring", stiffness: 300, damping: 20 }}
                   >
@@ -864,7 +920,7 @@ export default function App() {
                 Three habits that make the difference
               </h3>
 
-              <div className="flex flex-col gap-px border border-[#080807]/20 rounded overflow-hidden">
+              <div className="flex flex-col gap-px glass-card rounded overflow-hidden">
                 {[
                   { num: '1', title: 'Care for the context', desc: 'What goes into the window decides what comes out. Paste the document. Give the example. Define the format. The more specific the input, the more useful the output.' },
                   { num: '2', title: 'Package what you repeat', desc: 'If you\'ve explained the same thing to AI three times, make it a skill. If you invoke it often, give it a command. This is how individual knowledge becomes team knowledge.' },
@@ -882,10 +938,10 @@ export default function App() {
                 ))}
               </div>
             </div>
-          </InViewSection>
+          </Section>
 
           {/* Closer Section */}
-          <InViewSection>
+          <Section>
             <div className="py-[100px] max-md:py-[72px]">
               <div className="font-['Space_Mono'] text-[11px] font-bold tracking-[0.2em] uppercase text-[#B4B4AC] mb-9">
                 · · ·
@@ -904,7 +960,7 @@ export default function App() {
                 What to learn more? Anthropic has free courses that go further on the topics covered here at anthropic.skilljar.com
               </p>
             </div>
-          </InViewSection>
+          </Section>
         </div>
       </div>
     </div>
@@ -924,7 +980,7 @@ interface Tool {
 
 function ToolsList({ tools }: { tools: Tool[] }) {
   return (
-    <div className="flex flex-col gap-px mb-12 border border-[#080807]/20 rounded overflow-hidden">
+    <div className="flex flex-col gap-px mb-12 glass-card rounded overflow-hidden">
       {tools.map((tool, i) => (
         <motion.div
           key={i}
@@ -955,41 +1011,11 @@ function ToolsList({ tools }: { tools: Tool[] }) {
   );
 }
 
-// Helper component for scroll-triggered animations
-function InViewSection({ children, id }: { children: React.ReactNode; id?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [isInView, setIsInView] = useState(false);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsInView(true);
-        }
-      },
-      { threshold: 0.1 }
-    );
-
-    if (ref.current) {
-      observer.observe(ref.current);
-    }
-
-    return () => {
-      if (ref.current) {
-        observer.unobserve(ref.current);
-      }
-    };
-  }, []);
-
+// Lightweight wrapper that provides anchor id for navigation — no animation hiding
+function Section({ children, id }: { children: React.ReactNode; id?: string }) {
   return (
-    <motion.div
-      id={id}
-      ref={ref}
-      initial={{ opacity: 0, y: 30 }}
-      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
-    >
+    <div id={id}>
       {children}
-    </motion.div>
+    </div>
   );
 }
